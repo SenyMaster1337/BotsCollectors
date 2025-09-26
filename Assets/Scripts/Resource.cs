@@ -5,9 +5,17 @@ public class Resource : MonoBehaviour
 {
     private Rigidbody _rigidbody;
 
+    public bool IsBusy { get; private set; }
+
     private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody>();
+        IsBusy = false;
+    }
+
+    public void ToggleSwitchBusy()
+    {
+        IsBusy = true;
     }
 
     public void PickUp(Transform parent)
@@ -23,5 +31,6 @@ public class Resource : MonoBehaviour
         transform.SetParent(null);
         _rigidbody.isKinematic = false;
         _rigidbody.velocity = Vector2.zero;
+        IsBusy = false;
     }
 }

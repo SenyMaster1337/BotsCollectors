@@ -1,48 +1,71 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Unit : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed;
+    [SerializeField] private SpawnPoint _spawnPoint;
 
     private Coroutine _lifetimeCoroutine;
     private bool _isSpawnerEnabled = true;
+    private Vector3 _targetPosition;
+    private float _dealy = 0.02f;
 
     public bool IsIdle { get; private set; }
 
-    Vector3 _resourcePosition;
+    public bool HasUnitReachedToResource { get; private set; }
 
     private void Awake()
     {
         IsIdle = true;
+        HasUnitReachedToResource = false;
     }
 
-    public void StartCubesSpawnCount(Vector3 resourcePosition)
+    public void StartRunToPosition(Vector3 position)
     {
-        _resourcePosition = resourcePosition;
+        _targetPosition = position;
+        IsIdle = false;
 
         if (_lifetimeCoroutine != null)
             StopCoroutine(_lifetimeCoroutine);
 
-        _lifetimeCoroutine = StartCoroutine(CountCubesSpawn());
+        _lifetimeCoroutine = StartCoroutine(RunToPosition());
     }
 
-    private IEnumerator CountCubesSpawn()
+    private IEnumerator RunToPosition()
     {
-        var wait = new WaitForSeconds(0.02f);
+        var wait = new WaitForSeconds(_dealy);
 
         while (_isSpawnerEnabled)
         {
             yield return wait;
-            RunToResource();
+            MoveToGivenPosition();
         }
     }
 
-    public void RunToResource()
+    public void MoveToGivenPosition()
     {
-        IsIdle = false;
-        transform.position = Vector3.MoveTowards(transform.position, _resourcePosition, _moveSpeed * Time.deltaTime);
-        transform.LookAt(_resourcePosition);
+        if (HasUnitReachedToResource == false && _targetPosition != Vector3.zero)
+        {
+            transform.position = Vector3.MoveTowards(transform.position, _targetPosition, _moveSpeed * Time.deltaTime);
+            transform.LookAt(_targetPosition);
+        }
+        else
+        {
+            transform.position = Vector3.MoveTowards(transform.position, _spawnPoint.transform.position, _moveSpeed * Time.deltaTime);
+            transform.LookAt(_spawnPoint.transform.position);
+        }
+
+        if(transform.position == _targetPosition)
+        {
+            HasUnitReachedToResource = true;
+            _targetPosition = Vector3.zero;
+        }
+
+        if(transform.position == _spawnPoint.transform.position)
+        {
+            IsIdle = true;
+            HasUnitReachedToResource = false;
+        }
     }
 }

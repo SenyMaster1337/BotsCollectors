@@ -1,30 +1,27 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
 public class ResourcesSpawner : Spawners.Spawner<Resource>
 {
-    [SerializeField] private ResourcesCounter _resourcesCounter;
+    [SerializeField] private ResourceBaseHandler _resourcesCounter;
     [SerializeField] private float _delay;
 
     private int _minRandomPositionX = 7;
     private int _maxRandomPositionX = 41;
-    private int _minRandomPositionZ = 15;
+    private int _minRandomPositionZ = 21;
     private int _maxRandomPositionZ = 40;
     private int _positionY = 0;
     private Coroutine _lifetimeCoroutine;
     private bool _isSpawnerEnabled = true;
 
-    public event Action<Vector3> CubeReturnedToPool;
-
     private void OnEnable()
     {
-        _resourcesCounter.ResourceDetected += ReleaseObjectToPool;
+        _resourcesCounter.ResourceBaseDetected += ReleaseObjectToPool;
     }
 
     private void OnDisable()
     {
-        _resourcesCounter.ResourceDetected -= ReleaseObjectToPool;
+        _resourcesCounter.ResourceBaseDetected -= ReleaseObjectToPool;
     }
 
     private void Start()

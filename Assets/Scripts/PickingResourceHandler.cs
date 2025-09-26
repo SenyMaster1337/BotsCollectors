@@ -3,14 +3,13 @@ using UnityEngine;
 
 public class PickingResourceHandler : CollisionHanlder
 {
-    public event Action<Resource> ResourceDetected;
+    public event Action<Resource> ResourceFounded;
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject.TryGetComponent(out Resource pickingObject))
+        if (other.gameObject.TryGetComponent(out Resource resource))
         {
-            Debug.Log("Руда в ногах");
-            ResourceDetected?.Invoke(pickingObject);
+            ResourceFounded?.Invoke(resource);
         }
     }
 }

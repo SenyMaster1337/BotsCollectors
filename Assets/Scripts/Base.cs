@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,28 +6,40 @@ using UnityEngine;
 public class Base : MonoBehaviour
 {
     [SerializeField] private ResourcesScaner _resourceScaner;
-    [SerializeField] private ResourcesCounter _resourceCountHandler;
+    [SerializeField] private ResourceBaseHandler _resourceBaseHandler;
     [SerializeField] private Unit[] _units;
-    [SerializeField] private float _delay;
+    [SerializeField] private float _delayBeforeSending;
+
+    public event Action<int> ResourceCountChanged;
+    public int ResourcesCount = 0;
 
     private Coroutine _lifetimeCoroutine;
     private bool _isSpawnerEnabled = true;
+    private int _firstResouceIndex = 0;
 
     private List<Vector3> _resourcesPositions = new List<Vector3>();
 
     private void OnEnable()
     {
         _resourceScaner.ResourceDetected += AddResourcePosition;
+        _resourceBaseHandler.ResourceBaseDetected += AddAvailableResource;
     }
 
     private void OnDisable()
     {
         _resourceScaner.ResourceDetected -= AddResourcePosition;
+        _resourceBaseHandler.ResourceBaseDetected -= AddAvailableResource;
     }
 
     private void Start()
     {
         StartCubesSpawnCount();
+    }
+
+    public void AddAvailableResource(Resource resource)
+    {
+        ++ResourcesCount;
+        ResourceCountChanged?.Invoke(ResourcesCount);
     }
 
     public void AddResourcePosition(Vector3 resourcePosition)
@@ -48,9 +61,9 @@ public class Base : MonoBehaviour
         {
             if (_units[i].IsIdle)
             {
-                Vector3 targetPosition = _resourcesPositions[_resourcesPositions.Count - 1];
-                _units[i].StartCubesSpawnCount(targetPosition);
-                _resourcesPositions.Remove(_resourcesPositions[_resourcesPositions.Count - 1]);
+                Vector3 targetPosition = _resourcesPositions[_firstResouceIndex];
+                _units[i].StartRunToPosition(targetPosition);
+                _resourcesPositions.RemoveAt(_firstResouceIndex);
                 _isFoundUnit = true;
             }
         }
@@ -66,7 +79,7 @@ public class Base : MonoBehaviour
 
     private IEnumerator CountCubesSpawn()
     {
-        var wait = new WaitForSeconds(_delay);
+        var wait = new WaitForSeconds(_delayBeforeSending);
 
         while (_isSpawnerEnabled)
         {

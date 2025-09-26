@@ -8,12 +8,12 @@ public class ResourcePicker : MonoBehaviour
 
     private void OnEnable()
     {
-        _resourceHandler.ResourceDetected += PickUp;
+        _resourceHandler.ResourceFounded += PickUp;
     }
 
     private void OnDisable()
     {
-        _resourceHandler.ResourceDetected -= PickUp;
+        _resourceHandler.ResourceFounded -= PickUp;
     }
 
     public void PickUp(Resource resource)
