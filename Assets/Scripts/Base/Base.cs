@@ -11,7 +11,7 @@ public class Base : MonoBehaviour
     [SerializeField] private float _delayBeforeSending;
 
     public event Action<int> ResourceCountChanged;
-    public int ResourcesCount = 0;
+    private int _resourcesCount = 0;
 
     private Coroutine _lifetimeCoroutine;
     private bool _isSpawnerEnabled = true;
@@ -38,19 +38,14 @@ public class Base : MonoBehaviour
 
     public void AddAvailableResource(Resource resource)
     {
-        ++ResourcesCount;
-        ResourceCountChanged?.Invoke(ResourcesCount);
+        ++_resourcesCount;
+        ResourceCountChanged?.Invoke(_resourcesCount);
     }
 
     public void AddResourcePosition(Vector3 resourcePosition)
     {
         if(_resourcesPositions.Contains(resourcePosition) == false)
         _resourcesPositions.Add(resourcePosition);
-
-        for (int i = 0; i < _resourcesPositions.Count; i++)
-        {
-            Debug.Log($"{i + 1}{_resourcesPositions[i]}");
-        }
     }
 
     public void SendUnitToResource()
@@ -85,7 +80,6 @@ public class Base : MonoBehaviour
         {
             if (_resourcesPositions.Count != 0)
             {
-                Debug.Log(_resourcesPositions.Count);
                 SendUnitToResource();
             }
 

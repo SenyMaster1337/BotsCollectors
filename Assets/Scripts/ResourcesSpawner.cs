@@ -26,14 +26,12 @@ public class ResourcesSpawner : Spawners.Spawner<Resource>
 
     private void Start()
     {
-        StartCubesSpawnCount();
+        StartResourcesSpawn();
     }
 
     public override Resource CreateFunc()
     {
         Resource resource = Instantiate(Prefab);
-
-        //cube.ParametersReseted += ReleaseObjectToPool;
 
         return resource;
     }
@@ -58,15 +56,15 @@ public class ResourcesSpawner : Spawners.Spawner<Resource>
         base.ChangeParameters(resource);
     }
 
-    private void StartCubesSpawnCount()
+    private void StartResourcesSpawn()
     {
         if (_lifetimeCoroutine != null)
             StopCoroutine(_lifetimeCoroutine);
 
-        _lifetimeCoroutine = StartCoroutine(CountCubesSpawn());
+        _lifetimeCoroutine = StartCoroutine(SpawnResources());
     }
 
-    private IEnumerator CountCubesSpawn()
+    private IEnumerator SpawnResources()
     {
         var wait = new WaitForSeconds(_delay);
 

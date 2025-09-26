@@ -3,8 +3,11 @@ using UnityEngine;
 
 public class Unit : MonoBehaviour
 {
-    [SerializeField] private float _moveSpeed;
-    [SerializeField] private SpawnPoint _spawnPoint;
+    [SerializeField] private UnitSpawnPoint _spawnPoint;
+    [SerializeField] private AnimatorParameters _animatorParameters;
+    [SerializeField] private Transform _transformRenderer;
+    [SerializeField] private TargetFlipper _flipper;
+    [SerializeField] private UnitMover _mover;
 
     private Coroutine _lifetimeCoroutine;
     private bool _isSpawnerEnabled = true;
@@ -25,6 +28,7 @@ public class Unit : MonoBehaviour
     {
         _targetPosition = position;
         IsIdle = false;
+        _animatorParameters.PlayRun();
 
         if (_lifetimeCoroutine != null)
             StopCoroutine(_lifetimeCoroutine);
@@ -47,13 +51,13 @@ public class Unit : MonoBehaviour
     {
         if (HasUnitReachedToResource == false && _targetPosition != Vector3.zero)
         {
-            transform.position = Vector3.MoveTowards(transform.position, _targetPosition, _moveSpeed * Time.deltaTime);
-            transform.LookAt(_targetPosition);
+            _mover.MoveToPosition(_targetPosition);
+            _flipper.Flip(_transformRenderer, _targetPosition);
         }
         else
         {
-            transform.position = Vector3.MoveTowards(transform.position, _spawnPoint.transform.position, _moveSpeed * Time.deltaTime);
-            transform.LookAt(_spawnPoint.transform.position);
+            _mover.MoveToPosition(_spawnPoint.transform.position);
+            _flipper.Flip(_transformRenderer, _spawnPoint.transform.position);
         }
 
         if(transform.position == _targetPosition)
@@ -66,6 +70,7 @@ public class Unit : MonoBehaviour
         {
             IsIdle = true;
             HasUnitReachedToResource = false;
+            _animatorParameters.StopRun();
         }
     }
 }
