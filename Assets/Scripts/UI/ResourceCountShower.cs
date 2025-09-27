@@ -2,16 +2,10 @@ using UnityEngine;
 
 public class ResourceCountShower : MonoBehaviour
 {
-    [SerializeField] private Base _base;
     [SerializeField] private ResourceCountText _resourceCountText;
 
-    private void OnEnable()
+    public void ChangeResourceCount(int value)
     {
-        _base.ResourceCountChanged += _resourceCountText.ChangeValue;
-    }
-
-    private void OnDisable()
-    {
-        _base.ResourceCountChanged -= _resourceCountText.ChangeValue;
+        _resourceCountText.ChangeValue(value);
     }
 }

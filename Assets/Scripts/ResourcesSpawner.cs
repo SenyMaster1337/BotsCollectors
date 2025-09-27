@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class ResourcesSpawner : Spawners.Spawner<Resource>
 {
-    [SerializeField] private ResourceBaseHandler _resourcesCounter;
+    [SerializeField] private ResourceBaseHandler _resourcesBaseHandler;
     [SerializeField] private float _delay;
 
     private int _minRandomPositionX = 7;
@@ -16,12 +16,12 @@ public class ResourcesSpawner : Spawners.Spawner<Resource>
 
     private void OnEnable()
     {
-        _resourcesCounter.ResourceBaseDetected += ReleaseObjectToPool;
+        _resourcesBaseHandler.ResourceBaseDetected += ReleaseObjectToPool;
     }
 
     private void OnDisable()
     {
-        _resourcesCounter.ResourceBaseDetected -= ReleaseObjectToPool;
+        _resourcesBaseHandler.ResourceBaseDetected -= ReleaseObjectToPool;
     }
 
     private void Start()

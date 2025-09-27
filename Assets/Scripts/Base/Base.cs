@@ -1,6 +1,4 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Base : MonoBehaviour
@@ -8,79 +6,71 @@ public class Base : MonoBehaviour
     [SerializeField] private ResourcesScaner _resourceScaner;
     [SerializeField] private ResourceBaseHandler _resourceBaseHandler;
     [SerializeField] private Unit[] _units;
-    [SerializeField] private float _delayBeforeSending;
+    [SerializeField] private float _delayBeforeCommand;
+    [SerializeField] private GlobalStorage _globalStorage;
+    [SerializeField] private BaseStorage _baseStorage;
+    [SerializeField] private ResourceCountShower _resourceCountShower;
 
-    public event Action<int> ResourceCountChanged;
-    private int _resourcesCount = 0;
-
-    private Coroutine _lifetimeCoroutine;
-    private bool _isSpawnerEnabled = true;
-    private int _firstResouceIndex = 0;
-
-    private List<Vector3> _resourcesPositions = new List<Vector3>();
+    private Coroutine _coroutine;
+    private bool _isGiveCommandsEnable = true;
 
     private void OnEnable()
     {
-        _resourceScaner.ResourceDetected += AddResourcePosition;
-        _resourceBaseHandler.ResourceBaseDetected += AddAvailableResource;
+        _resourceScaner.ResourceDetected += _globalStorage.AddResourcePosition;
+        _resourceBaseHandler.ResourceBaseDetected += _globalStorage.RemoveResource;
+        _resourceBaseHandler.ResourceBaseDetected += _baseStorage.AddAvailableResource;
+        _baseStorage.ResourceCountChanged += _resourceCountShower.ChangeResourceCount;
     }
 
     private void OnDisable()
     {
-        _resourceScaner.ResourceDetected -= AddResourcePosition;
-        _resourceBaseHandler.ResourceBaseDetected -= AddAvailableResource;
+        _resourceScaner.ResourceDetected -= _globalStorage.AddResourcePosition;
+        _resourceBaseHandler.ResourceBaseDetected -= _globalStorage.RemoveResource;
+        _resourceBaseHandler.ResourceBaseDetected -= _baseStorage.AddAvailableResource;
+        _baseStorage.ResourceCountChanged -= _resourceCountShower.ChangeResourceCount;
     }
 
     private void Start()
     {
-        StartCubesSpawnCount();
+        StartCommandGive();
     }
 
-    public void AddAvailableResource(Resource resource)
+    public void GiveCommandUnit()
     {
-        ++_resourcesCount;
-        ResourceCountChanged?.Invoke(_resourcesCount);
-    }
+        bool _isFoundFreeUnit = false;
 
-    public void AddResourcePosition(Vector3 resourcePosition)
-    {
-        if(_resourcesPositions.Contains(resourcePosition) == false)
-        _resourcesPositions.Add(resourcePosition);
-    }
-
-    public void SendUnitToResource()
-    {
-        bool _isFoundUnit = false;
-
-        for (int i = 0; i < _units.Length && _isFoundUnit == false; i++)
+        for (int i = 0; i < _units.Length && _isFoundFreeUnit == false; i++)
         {
             if (_units[i].IsIdle)
             {
-                Vector3 targetPosition = _resourcesPositions[_firstResouceIndex];
-                _units[i].StartRunToPosition(targetPosition);
-                _resourcesPositions.RemoveAt(_firstResouceIndex);
-                _isFoundUnit = true;
+                Resource targetResource = _globalStorage.GiveTargetResource();
+
+                if (targetResource == null)
+                    return;
+
+                _units[i].StartMission(targetResource);
+                _isFoundFreeUnit = true;
             }
         }
     }
 
-    private void StartCubesSpawnCount()
+    private void StartCommandGive()
     {
-        if (_lifetimeCoroutine != null)
-            StopCoroutine(_lifetimeCoroutine);
+        if (_coroutine != null)
+            StopCoroutine(_coroutine);
 
-        _lifetimeCoroutine = StartCoroutine(CountCubesSpawn());
+        _coroutine = StartCoroutine(GiveCommand());
     }
 
-    private IEnumerator CountCubesSpawn()
+    private IEnumerator GiveCommand()
     {
-        var wait = new WaitForSeconds(_delayBeforeSending);
+        var wait = new WaitForSeconds(_delayBeforeCommand);
 
-        while (_isSpawnerEnabled)
+        while (_isGiveCommandsEnable)
         {
-            if (_resourcesPositions.Count != 0)
+            if (_globalStorage.FreeResourcesCount > 0)
             {
-                SendUnitToResource();
+                GiveCommandUnit();
             }
 
             yield return wait;

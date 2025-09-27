@@ -3,17 +3,13 @@ using UnityEngine;
 
 public class ResourcesScaner : CollisionHanlder
 {
-    public event Action<Vector3> ResourceDetected;
+    public event Action<Resource> ResourceDetected;
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.TryGetComponent(out Resource resource))
         {
-            if (resource.IsBusy == false)
-            {
-                resource.ToggleSwitchBusy();
-                ResourceDetected?.Invoke(resource.transform.position);
-            }
+            ResourceDetected?.Invoke(resource);
         }
     }
 }
